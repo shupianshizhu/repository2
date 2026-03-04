@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI智能教学助手 v1.0</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 侧边栏 - PPT课程列表 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-brain"></i>
+                    <span>AI教学助手</span>
+                </div>
+                <div class="version">v1.0</div>
+            </div>
+
+            <div class="course-section">
+                <h3><i class="fas fa-book-open"></i> 课程列表</h3>
+                <div class="course-list" id="courseList">
+                    <!-- 课程列表将通过JS动态生成 -->
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <span>学生用户</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 顶部导航 -->
+            <header class="top-bar">
+                <div class="breadcrumb">
+                    <span id="currentCourse">请选择课程</span>
+                    <span class="separator">/</span>
+                    <span id="currentPage">第 1 / 1 页</span>
+                </div>
+                <div class="top-actions">
+                    <button class="btn-icon" id="themeToggle" title="切换主题">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button class="btn-icon" title="设置">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- 内容区域 -->
+            <div class="content-wrapper">
+                <!-- PPT展示区域 -->
+                <div class="ppt-section">
+                    <div class="ppt-container" id="pptContainer">
+                        <div class="ppt-placeholder" id="pptPlaceholder">
+                            <i class="fas fa-presentation-screen"></i>
+                            <p>请从左侧选择一个课程开始学习</p>
+                        </div>
+                        <canvas id="pptCanvas" class="ppt-canvas" style="display: none;"></canvas>
+                    </div>
+
+                    <!-- PPT控制栏 -->
+                    <div class="ppt-controls" id="pptControls" style="display: none;">
+                        <button class="btn-control" id="prevPage" title="上一页">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <div class="page-indicator">
+                            <span id="pageNum">1</span> / <span id="totalPages">1</span>
+                        </div>
+                        <button class="btn-control" id="nextPage" title="下一页">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 右侧问答和控制面板 -->
+                <div class="side-panel">
+                    <!-- 语音播放控制 -->
+                    <div class="panel-section audio-panel">
+                        <div class="panel-header">
+                            <i class="fas fa-headphones"></i>
+                            <h3>语音讲解</h3>
+                        </div>
+                        <div class="audio-controls">
+                            <button class="btn-play" id="playBtn" disabled>
+                                <i class="fas fa-play"></i>
+                            </button>
+                            <div class="audio-progress">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="audioProgress"></div>
+                                </div>
+                                <div class="time-display">
+                                    <span id="currentTime">0:00</span>
+                                    <span id="totalTime">0:00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="audio-settings">
+                            <div class="setting-item">
+                                <label><i class="fas fa-volume-up"></i></label>
+                                <input type="range" id="volumeSlider" min="0" max="100" value="80">
+                                <span id="volumeValue">80%</span>
+                            </div>
+                            <div class="setting-item">
+                                <label><i class="fas fa-tachometer-alt"></i></label>
+                                <select id="speedSelect">
+                                    <option value="0.5">0.5x</option>
+                                    <option value="0.75">0.75x</option>
+                                    <option value="1.0" selected>1.0x</option>
+                                    <option value="1.25">1.25x</option>
+                                    <option value="1.5">1.5x</option>
+                                    <option value="2.0">2.0x</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="sync-status" id="syncStatus">
+                            <i class="fas fa-sync"></i>
+                            <span>自动翻页已开启</span>
+                        </div>
+                    </div>
+
+                    <!-- AI智能问答 -->
+                    <div class="panel-section chat-panel">
+                        <div class="panel-header">
+                            <i class="fas fa-robot"></i>
+                            <h3>AI智能问答</h3>
+                        </div>
+                        <div class="chat-container" id="chatContainer">
+                            <div class="welcome-message">
+                                <div class="ai-avatar">
+                                    <i class="fas fa-brain"></i>
+                                </div>
+                                <div class="message-content">
+                                    <p>你好！我是你的AI学习助手。选择一个课程后，你可以问我关于课程内容的问题，我会基于PPT内容为你解答。</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chat-input-area">
+                            <div class="input-wrapper">
+                                <input type="text" id="questionInput" placeholder="输入你的问题..." disabled>
+                                <button class="btn-send" id="sendBtn" disabled>
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                            <div class="input-hint">
+                                <i class="fas fa-lightbulb"></i>
+                                <span>基于当前PPT内容回答</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 讲稿段落定位模态框 -->
+    <div class="modal" id="locationModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>答案定位</h3>
+                <button class="btn-close" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>该答案相关内容位于第 <span id="locationPage" class="highlight-page">1</span> 页</p>
+                <div class="location-preview" id="locationPreview">
+                    <!-- 预览内容 -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="stayBtn">保持当前页</button>
+                <button class="btn-primary" id="gotoBtn">
+                    <i class="fas fa-location-arrow"></i>
+                    跳转到该页
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载遮罩 -->
+    <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>正在加载课程...</p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
